@@ -1,0 +1,333 @@
+.menu-container {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0a1a2e 100%);
+  overflow: hidden;
+  z-index: 100;
+}
+
+.menu-bg-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bg-particle {
+  position: absolute;
+  bottom: -10px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(0, 191, 255, 0.6);
+  animation: float-up linear infinite;
+}
+
+.bg-particle:nth-child(odd) {
+  background: rgba(80, 200, 120, 0.5);
+  width: 3px;
+  height: 3px;
+}
+
+.bg-particle:nth-child(3n) {
+  background: rgba(224, 17, 95, 0.4);
+  width: 5px;
+  height: 5px;
+}
+
+@keyframes float-up {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-100vh) scale(0.3);
+    opacity: 0;
+  }
+}
+
+.menu-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 40px;
+}
+
+.menu-logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.gem-icon {
+  width: 40px;
+  height: 40px;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.gem-icon.diamond {
+  background: linear-gradient(135deg, #00bfff, #0088cc);
+  box-shadow: 0 0 20px rgba(0, 191, 255, 0.5);
+}
+
+.gem-icon.ruby {
+  background: linear-gradient(135deg, #e0115f, #cc0044);
+  box-shadow: 0 0 20px rgba(224, 17, 95, 0.5);
+}
+
+.game-title {
+  font-size: 72px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  text-transform: uppercase;
+  margin: 0;
+  font-family: 'Press Start 2P', monospace;
+}
+
+.title-gem {
+  background: linear-gradient(135deg, #00bfff, #50c878);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+}
+
+.title-cave {
+  background: linear-gradient(135deg, #ffd700, #ff8c00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+}
+
+.menu-subtitle {
+  color: #8899aa;
+  font-size: 18px;
+  margin: 0;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 280px;
+  margin-top: 16px;
+}
+
+.menu-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.menu-btn.primary {
+  background: linear-gradient(135deg, #00bfff, #0088cc);
+  color: white;
+  box-shadow: 0 4px 20px rgba(0, 191, 255, 0.3);
+}
+
+.menu-btn.primary:hover {
+  box-shadow: 0 6px 30px rgba(0, 191, 255, 0.5);
+}
+
+.menu-btn.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ccd;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.menu-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.back-btn {
+  margin-top: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #8899aa;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-icon {
+  font-size: 22px;
+}
+
+.menu-footer {
+  margin-top: 32px;
+}
+
+.menu-footer p {
+  color: #556;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+/* Level Select */
+.level-select {
+  max-width: 700px;
+}
+
+.section-title {
+  font-size: 32px;
+  color: #eef;
+  margin: 0 0 24px;
+  text-align: center;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.level-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  color: inherit;
+}
+
+.level-card:hover {
+  background: rgba(0, 191, 255, 0.1);
+  border-color: rgba(0, 191, 255, 0.3);
+}
+
+.level-number {
+  font-size: 36px;
+  font-weight: 800;
+  color: #00bfff;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.level-name {
+  font-size: 16px;
+  color: #dde;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.level-info {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font-size: 14px;
+  color: #889;
+}
+
+.level-size {
+  font-size: 12px;
+  color: #556;
+  margin-top: 8px;
+}
+
+/* Mobile Responsive Menus */
+@media (max-width: 600px) {
+  .game-title {
+    font-size: 36px;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .menu-logo {
+    gap: 8px;
+  }
+
+  .gem-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .menu-content {
+    padding: 24px 12px;
+    gap: 16px;
+    width: 100%;
+    overflow-y: auto; /* Allow internal scrolling if content is too tall */
+    max-height: 100vh;
+  }
+
+  .menu-subtitle {
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .menu-buttons {
+    width: 90%;
+    max-width: 300px;
+  }
+
+  .section-title {
+    font-size: 24px;
+    margin-bottom: 16px;
+  }
+
+  .level-grid {
+    grid-template-columns: repeat(2, 1fr); /* 2 columns on mobile */
+    gap: 8px;
+  }
+
+  .level-card {
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .level-number {
+    font-size: 24px;
+  }
+
+  .level-name {
+    font-size: 12px;
+  }
+
+  .menu-btn {
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+
+  /* Specific fix for Character Preview scaling */
+  .char-preview-card canvas {
+    width: 60px !important;
+    height: 60px !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .level-grid {
+    grid-template-columns: 1fr; /* 1 column on very narrow screens */
+  }
+  
+  .game-title {
+    font-size: 28px;
+  }
+}

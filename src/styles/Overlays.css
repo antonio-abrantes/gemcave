@@ -1,0 +1,369 @@
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 150;
+}
+
+.overlay-card {
+  position: relative;
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 40px 48px;
+  text-align: center;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+  min-width: 340px;
+  overflow: hidden;
+}
+
+.overlay-icon {
+  font-size: 64px;
+  margin-bottom: 8px;
+}
+
+.overlay-title {
+  font-size: 32px;
+  margin: 0 0 24px;
+  letter-spacing: 2px;
+}
+
+.game-over-title {
+  color: #ff4444;
+  text-shadow: 0 0 30px rgba(255, 68, 68, 0.4);
+}
+
+.complete-title {
+  background: linear-gradient(135deg, #ffd700, #ff8c00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.overlay-stats {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  color: #aab;
+  font-size: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.stat-row:last-child {
+  border-bottom: none;
+}
+
+.stat-row.total {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 4px;
+  padding-top: 12px;
+}
+
+.stat-value {
+  font-weight: 700;
+  color: #eef;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 20px;
+}
+
+.stat-value.bonus {
+  color: #ffd700;
+}
+
+.stat-row.total .stat-value {
+  color: #00bfff;
+  font-size: 24px;
+}
+
+.overlay-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.overlay-btn {
+  padding: 14px 28px;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.overlay-btn.retry,
+.overlay-btn.next {
+  background: linear-gradient(135deg, #00bfff, #0088cc);
+  color: white;
+  box-shadow: 0 4px 20px rgba(0, 191, 255, 0.3);
+}
+
+.overlay-btn.retry:hover,
+.overlay-btn.next:hover {
+  box-shadow: 0 6px 30px rgba(0, 191, 255, 0.5);
+}
+
+.overlay-btn.menu {
+  background: rgba(255, 255, 255, 0.08);
+  color: #aab;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.overlay-btn.menu:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Celebration confetti */
+.celebration-particles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+.confetti {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+/* Scores */
+.scores-card {
+  max-width: 500px;
+  width: 90%;
+}
+
+.current-score {
+  color: #889;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+.current-score span {
+  color: #ffd700;
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.scores-list {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 16px;
+}
+
+.score-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.score-entry:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.score-entry.top-three {
+  background: rgba(255, 215, 0, 0.05);
+}
+
+.score-rank {
+  font-size: 20px;
+  min-width: 36px;
+  text-align: center;
+}
+
+.score-name {
+  flex: 1;
+  color: #dde;
+  font-weight: 600;
+}
+
+.score-value {
+  color: #00bfff;
+  font-weight: 700;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 18px;
+}
+
+.score-date {
+  color: #556;
+  font-size: 12px;
+}
+
+.no-scores {
+  color: #556;
+  padding: 40px;
+  font-size: 16px;
+}
+
+/* High Scores Name Input */
+.name-input-container {
+  margin-bottom: 24px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 229, 255, 0.2);
+}
+
+.name-input-container label {
+  display: block;
+  font-size: 10px;
+  color: #889;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  letter-spacing: 1px;
+}
+
+.name-input-container input {
+  width: 100%;
+  background: #0a0a1a;
+  border: 2px solid #1f2937;
+  border-radius: 8px;
+  padding: 12px;
+  color: #00e5ff;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.name-input-container input:focus {
+  border-color: #00e5ff;
+}
+
+.score-name-box {
+  flex: 1;
+  text-align: left;
+}
+
+.score-date {
+  color: #556;
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.scores-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.scores-actions .menu-btn {
+  flex: 2;
+  margin: 0;
+}
+
+.clear-scores-btn {
+  flex: 1;
+  background: rgba(255, 55, 66, 0.1);
+  color: #ff3742;
+  border: 1px solid rgba(255, 55, 66, 0.2);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.clear-scores-btn:hover {
+  background: rgba(255, 55, 66, 0.2);
+  border-color: rgba(255, 55, 66, 0.4);
+}
+
+/* Mobile Responsive Overlays */
+@media (max-width: 600px) {
+  .overlay-card {
+    min-width: 280px;
+    width: 92%;
+    padding: 32px 20px;
+    border-radius: 20px;
+  }
+
+  .overlay-icon {
+    font-size: 48px;
+  }
+
+  .overlay-title {
+    font-size: 22px;
+    margin-bottom: 20px;
+  }
+
+  .stat-row {
+    font-size: 14px;
+    padding: 6px 0;
+  }
+
+  .stat-value {
+    font-size: 16px;
+  }
+
+  .stat-row.total .stat-value {
+    font-size: 20px;
+  }
+
+  .overlay-btn {
+    padding: 12px 24px;
+    font-size: 16px;
+  }
+
+  .score-rank {
+    font-size: 16px;
+    min-width: 28px;
+  }
+
+  .score-name {
+    font-size: 14px;
+  }
+
+  .score-value {
+    font-size: 14px;
+  }
+
+  .score-date {
+    display: none; /* Hide date on small screens */
+  }
+
+  .current-score {
+    font-size: 14px;
+  }
+
+  .current-score span {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 400px) {
+  .overlay-card {
+    padding: 24px 14px;
+  }
+  
+  .overlay-icon {
+    font-size: 40px;
+  }
+  
+  .overlay-title {
+    font-size: 18px;
+  }
+}

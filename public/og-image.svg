@@ -1,0 +1,217 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&amp;display=swap');
+    </style>
+
+    <radialGradient id="bgGlow" cx="50%" cy="48%" r="60%">
+      <stop offset="0%" stop-color="#0d1535"/>
+      <stop offset="100%" stop-color="#04060f"/>
+    </radialGradient>
+
+    <linearGradient id="diaFace1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b2f5ff"/>
+      <stop offset="100%" stop-color="#00b8d4"/>
+    </linearGradient>
+    <linearGradient id="diaFace2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#006080"/>
+    </linearGradient>
+    <linearGradient id="diaFace3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#40f0ff"/>
+      <stop offset="100%" stop-color="#003d50"/>
+    </linearGradient>
+
+    <linearGradient id="rubFace1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffb3c6"/>
+      <stop offset="100%" stop-color="#cc0033"/>
+    </linearGradient>
+    <linearGradient id="rubFace2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff2255"/>
+      <stop offset="100%" stop-color="#5a0010"/>
+    </linearGradient>
+    <linearGradient id="rubFace3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff4470"/>
+      <stop offset="100%" stop-color="#3a000c"/>
+    </linearGradient>
+
+    <linearGradient id="emeFace1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#aaffd8"/>
+      <stop offset="100%" stop-color="#00a854"/>
+    </linearGradient>
+    <linearGradient id="emeFace2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00ff88"/>
+      <stop offset="100%" stop-color="#003d20"/>
+    </linearGradient>
+    <linearGradient id="emeFace3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#33ffaa"/>
+      <stop offset="100%" stop-color="#002810"/>
+    </linearGradient>
+
+    <linearGradient id="textGem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#80f4ff"/>
+      <stop offset="100%" stop-color="#00b8d0"/>
+    </linearGradient>
+    <linearGradient id="textCave" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#ffd580"/>
+      <stop offset="100%" stop-color="#cc8800"/>
+    </linearGradient>
+
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="20" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="textGlow" x="-15%" y="-30%" width="130%" height="160%">
+      <feGaussianBlur stdDeviation="14" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bgGlow)"/>
+
+  <!-- Subtle pixel grid lines top and bottom -->
+  <g opacity="0.045">
+    <line x1="0" y1="0" x2="1200" y2="0" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="0" y1="32" x2="1200" y2="32" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="0" y1="64" x2="1200" y2="64" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="0" y1="96" x2="1200" y2="96" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="0" y1="598" x2="1200" y2="598" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="0" y1="566" x2="1200" y2="566" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="0" y1="0" x2="0" y2="630" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="32" y1="0" x2="32" y2="96" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="64" y1="0" x2="64" y2="96" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="96" y1="0" x2="96" y2="96" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="1168" y1="0" x2="1168" y2="96" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="1136" y1="0" x2="1136" y2="96" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="1200" y1="0" x2="1200" y2="630" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="32" y1="566" x2="32" y2="630" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="64" y1="566" x2="64" y2="630" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="1168" y1="566" x2="1168" y2="630" stroke="#00e5ff" stroke-width="1"/>
+    <line x1="1136" y1="566" x2="1136" y2="630" stroke="#00e5ff" stroke-width="1"/>
+  </g>
+
+  <!-- DIAMOND crystal left -->
+  <ellipse cx="148" cy="310" rx="72" ry="90" fill="#00e5ff" opacity="0.07" filter="url(#softGlow)"/>
+  <polygon points="148,175 108,255 148,240" fill="url(#diaFace1)" opacity="0.95"/>
+  <polygon points="148,175 188,255 148,240" fill="url(#diaFace2)" opacity="0.9"/>
+  <polygon points="108,255 148,240 118,310" fill="url(#diaFace3)" opacity="0.85"/>
+  <polygon points="188,255 148,240 178,310" fill="url(#diaFace2)" opacity="0.8"/>
+  <polygon points="108,255 118,310 148,390" fill="url(#diaFace3)" opacity="0.75"/>
+  <polygon points="188,255 178,310 148,390" fill="url(#diaFace2)" opacity="0.7"/>
+  <polygon points="118,310 148,390 148,355" fill="#003d50" opacity="0.9"/>
+  <polygon points="178,310 148,390 148,355" fill="#005570" opacity="0.85"/>
+  <polygon points="108,255 188,255 148,240" fill="url(#diaFace1)" opacity="1"/>
+  <polygon points="148,178 158,218 148,213" fill="#ffffff" opacity="0.6"/>
+  <polygon points="120,260 133,255 127,276" fill="#ffffff" opacity="0.28"/>
+
+  <!-- RUBY crystal right -->
+  <ellipse cx="1052" cy="310" rx="72" ry="90" fill="#ff2255" opacity="0.07" filter="url(#softGlow)"/>
+  <polygon points="1052,175 1012,255 1052,240" fill="url(#rubFace1)" opacity="0.95"/>
+  <polygon points="1052,175 1092,255 1052,240" fill="url(#rubFace2)" opacity="0.9"/>
+  <polygon points="1012,255 1052,240 1022,310" fill="url(#rubFace3)" opacity="0.85"/>
+  <polygon points="1092,255 1052,240 1082,310" fill="url(#rubFace2)" opacity="0.8"/>
+  <polygon points="1012,255 1022,310 1052,390" fill="url(#rubFace3)" opacity="0.75"/>
+  <polygon points="1092,255 1082,310 1052,390" fill="url(#rubFace2)" opacity="0.7"/>
+  <polygon points="1022,310 1052,390 1052,355" fill="#3a000c" opacity="0.9"/>
+  <polygon points="1082,310 1052,390 1052,355" fill="#5a0015" opacity="0.85"/>
+  <polygon points="1012,255 1092,255 1052,240" fill="url(#rubFace1)" opacity="1"/>
+  <polygon points="1052,178 1062,218 1052,213" fill="#ffffff" opacity="0.6"/>
+  <polygon points="1024,260 1037,255 1031,276" fill="#ffffff" opacity="0.28"/>
+
+  <!-- EMERALD top center -->
+  <ellipse cx="600" cy="108" rx="38" ry="50" fill="#00ff88" opacity="0.07" filter="url(#softGlow)"/>
+  <polygon points="600,60 572,106 600,96" fill="url(#emeFace1)" opacity="0.95"/>
+  <polygon points="600,60 628,106 600,96" fill="url(#emeFace2)" opacity="0.9"/>
+  <polygon points="572,106 600,96 580,136" fill="url(#emeFace3)" opacity="0.85"/>
+  <polygon points="628,106 600,96 620,136" fill="url(#emeFace2)" opacity="0.8"/>
+  <polygon points="572,106 580,136 600,168" fill="url(#emeFace3)" opacity="0.75"/>
+  <polygon points="628,106 620,136 600,168" fill="url(#emeFace2)" opacity="0.7"/>
+  <polygon points="572,106 628,106 600,96" fill="url(#emeFace1)" opacity="1"/>
+  <polygon points="600,63 606,86 600,82" fill="#ffffff" opacity="0.55"/>
+
+  <!-- Small floating crystals -->
+  <polygon points="268,92 256,114 268,110" fill="#00e5ff" opacity="0.32"/>
+  <polygon points="268,92 280,114 268,110" fill="#0090aa" opacity="0.28"/>
+  <polygon points="256,114 280,114 268,110" fill="#b2f5ff" opacity="0.38"/>
+  <polygon points="268,110 268,132 268,123" fill="#003d50" opacity="0.32"/>
+
+  <polygon points="316,510 304,530 316,526" fill="#ff2255" opacity="0.28"/>
+  <polygon points="316,510 328,530 316,526" fill="#880020" opacity="0.25"/>
+  <polygon points="304,530 328,530 316,526" fill="#ffb3c6" opacity="0.32"/>
+
+  <polygon points="906,84 894,106 906,101" fill="#00ff88" opacity="0.3"/>
+  <polygon points="906,84 918,106 906,101" fill="#006630" opacity="0.26"/>
+  <polygon points="894,106 918,106 906,101" fill="#aaffd8" opacity="0.35"/>
+
+  <polygon points="944,516 932,536 944,532" fill="#00e5ff" opacity="0.26"/>
+  <polygon points="944,516 956,536 944,532" fill="#006080" opacity="0.22"/>
+  <polygon points="932,536 956,536 944,532" fill="#b2f5ff" opacity="0.3"/>
+
+  <!-- TITLE glow layer -->
+  <text x="600" y="345"
+    text-anchor="middle"
+    font-family="Silkscreen, monospace"
+    font-size="108" font-weight="700"
+    fill="#00e5ff" opacity="0.13"
+    filter="url(#softGlow)">GemCave</text>
+
+  <!-- GEM cyan -->
+  <text x="356" y="345"
+    text-anchor="end"
+    font-family="Silkscreen, monospace"
+    font-size="108" font-weight="700"
+    fill="url(#textGem)"
+    filter="url(#textGlow)">Gem</text>
+
+  <!-- CAVE gold -->
+  <text x="372" y="345"
+    text-anchor="start"
+    font-family="Silkscreen, monospace"
+    font-size="108" font-weight="700"
+    fill="url(#textCave)"
+    filter="url(#textGlow)">Cave</text>
+
+  <!-- Pixel dot separator -->
+  <rect x="358" y="270" width="6" height="6" fill="#ffffff" opacity="0.28" rx="1"/>
+  <rect x="358" y="282" width="6" height="6" fill="#ffffff" opacity="0.18" rx="1"/>
+  <rect x="358" y="294" width="6" height="6" fill="#ffffff" opacity="0.12" rx="1"/>
+  <rect x="358" y="306" width="6" height="6" fill="#ffffff" opacity="0.18" rx="1"/>
+  <rect x="358" y="318" width="6" height="6" fill="#ffffff" opacity="0.28" rx="1"/>
+
+  <!-- Subtitle -->
+  <text x="600" y="400"
+    text-anchor="middle"
+    font-family="Silkscreen, monospace"
+    font-size="15" letter-spacing="2"
+    fill="#4ab0c0" opacity="0.8">DIG DEEP  ·  COLLECT GEMS  ·  ESCAPE ALIVE</text>
+
+  <!-- Line under subtitle -->
+  <rect x="340" y="418" width="520" height="1" fill="#00e5ff" opacity="0.1" rx="1"/>
+
+  <!-- Gem icons row -->
+  <polygon points="480,466 464,490 480,484" fill="#00e5ff" opacity="0.72"/>
+  <polygon points="480,466 496,490 480,484" fill="#006080" opacity="0.68"/>
+  <polygon points="464,490 496,490 480,484" fill="#b2f5ff" opacity="0.82"/>
+  <polygon points="480,484 480,508 480,499" fill="#003040" opacity="0.72"/>
+
+  <polygon points="560,466 544,490 560,484" fill="#00ff88" opacity="0.72"/>
+  <polygon points="560,466 576,490 560,484" fill="#006030" opacity="0.68"/>
+  <polygon points="544,490 576,490 560,484" fill="#aaffd8" opacity="0.82"/>
+  <polygon points="560,484 560,508 560,499" fill="#002810" opacity="0.72"/>
+
+  <polygon points="640,466 624,490 640,484" fill="#ff2255" opacity="0.72"/>
+  <polygon points="640,466 656,490 640,484" fill="#880020" opacity="0.68"/>
+  <polygon points="624,490 656,490 640,484" fill="#ffb3c6" opacity="0.82"/>
+  <polygon points="640,484 640,508 640,499" fill="#3a000c" opacity="0.72"/>
+
+  <!-- DEVELOPED BY -->
+  <text x="600" y="578"
+    text-anchor="middle"
+    font-family="Silkscreen, monospace"
+    font-size="12" letter-spacing="4"
+    fill="#1e5a68" opacity="0.9">DEVELOPED BY TONILAB</text>
+
+</svg>
