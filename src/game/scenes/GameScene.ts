@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { TileType, Direction, TILE_SIZE, type Position } from '../types'
 import { useGameStore } from '../store'
+import { SoundManager } from '../SoundManager'
 
 const TEXTURE_MAP: Record<number, string> = {
   [TileType.EMPTY]: 'tile_empty',
@@ -155,8 +156,12 @@ export class GameScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-ESC', () => {
         const s = useGameStore.getState()
         if (s.isPaused) {
+          SoundManager.playResume()
+          SoundManager.playGameMusic()
           useGameStore.getState().resumeGame()
         } else {
+          SoundManager.playPause()
+          SoundManager.stopMusic()
           useGameStore.getState().pauseGame()
         }
       })
@@ -180,6 +185,10 @@ export class GameScene extends Phaser.Scene {
 
     // Create monster sprites
     this.createMonsterSprites()
+
+    // Start game music
+    SoundManager.init()
+    SoundManager.playGameMusic()
   }
 
   private createTileMap() {
@@ -396,16 +405,19 @@ export class GameScene extends Phaser.Scene {
         break
 
       case TileType.DYNAMITE_ITEM:
+        SoundManager.playCollectDynamite()
         useGameStore.getState().collectDynamite()
         this.clearTile(newX, newY)
         break
 
       case TileType.LIFE_ITEM:
+        SoundManager.playCollectLife()
         useGameStore.getState().collectLife()
         this.clearTile(newX, newY)
         break
 
       case TileType.GOLDEN_PICKAXE_ITEM:
+        SoundManager.playCollectGoldenPickaxe()
         useGameStore.getState().collectGoldenPickaxe()
         this.clearTile(newX, newY)
         break
@@ -442,6 +454,8 @@ export class GameScene extends Phaser.Scene {
     const targetPixelX = newX * TILE_SIZE + TILE_SIZE / 2
     const targetPixelY = newY * TILE_SIZE + TILE_SIZE / 2
 
+    SoundManager.playStep()
+
     this.tweens.add({
       targets: this.playerSprite,
       x: targetPixelX,
@@ -472,10 +486,13 @@ export class GameScene extends Phaser.Scene {
     // Set color based on gem type
     if (tileType === TileType.EMERALD) {
       this.gemParticles.setParticleTint(0x50c878)
+      SoundManager.playCollectEmerald()
     } else if (tileType === TileType.RUBY) {
       this.gemParticles.setParticleTint(0xe0115f)
+      SoundManager.playCollectRuby()
     } else {
       this.gemParticles.setParticleTint(0x00bfff)
+      SoundManager.playCollectDiamond()
     }
     this.gemParticles.explode(8)
 
@@ -509,6 +526,7 @@ export class GameScene extends Phaser.Scene {
     // Check if exit should open
     const store = useGameStore.getState()
     if (store.isExitOpen) {
+      SoundManager.playExitOpen()
       this.openExit()
     }
   }
@@ -542,6 +560,7 @@ export class GameScene extends Phaser.Scene {
     this.dirtParticles.setPosition(x * TILE_SIZE + TILE_SIZE / 2, y * TILE_SIZE + TILE_SIZE / 2)
     this.dirtParticles.explode(5)
 
+    SoundManager.playMineDirt()
     this.clearTile(x, y)
   }
 
@@ -565,6 +584,8 @@ export class GameScene extends Phaser.Scene {
     const sprite = this.tileSprites[y]?.[x]
     const tileType = this.gridData[y]?.[x]
     const isBreakableRock = tileType === TileType.BREAKABLE_ROCK
+
+    SoundManager.playBreakRock()
 
     if (sprite) {
       this.tweens.add({
@@ -625,6 +646,8 @@ export class GameScene extends Phaser.Scene {
 
     const behindTile = this.gridData[rockY][behindX]
     if (behindTile !== TileType.EMPTY) return false
+
+    SoundManager.playPushRock()
 
     // Push the rock
     const rockType = this.gridData[rockY][rockX]
@@ -758,6 +781,7 @@ export class GameScene extends Phaser.Scene {
               belowSprite.setTexture(TEXTURE_MAP[rockType])
               belowSprite.setDepth(1)
 
+              SoundManager.playRockFall()
               this.fallingRocks.delete(key)
 
               // Check if player is crushed or collects falling item
@@ -885,6 +909,8 @@ export class GameScene extends Phaser.Scene {
     this.camera.flash(500, 255, 0, 0)
     this.camera.shake(200, 0.02)
 
+    SoundManager.playPlayerDeath()
+
     // Death animation
     this.tweens.add({
       targets: this.playerSprite,
@@ -908,11 +934,16 @@ export class GameScene extends Phaser.Scene {
 
     store.useDynamite()
 
+    SoundManager.playDynamitePlace()
+
     // Explode surrounding tiles
     const px = this.playerPos.x
     const py = this.playerPos.y
 
     this.camera.shake(300, 0.03)
+
+    // Delay explosion sound slightly for drama
+    this.time.delayedCall(80, () => { SoundManager.playExplosion() })
 
     const radius = store.player.goldenPickaxeEquipped ? 2 : 1
 
@@ -970,6 +1001,7 @@ export class GameScene extends Phaser.Scene {
       if (tile === TileType.DIRT) {
         this.mineDirt(tx, ty)
       } else {
+        SoundManager.playPickaxe()
         this.breakTile(tx, ty)
       }
       
@@ -1030,6 +1062,7 @@ export class GameScene extends Phaser.Scene {
 
     // Scare effect!
     this.camera.shake(200, 0.015)
+    SoundManager.playMonsterSpawn()
   }
 
   private updateMonsters() {
@@ -1050,7 +1083,10 @@ export class GameScene extends Phaser.Scene {
             this.monsterSprites[i].setVisible(true)
             // Cage break effect
             this.clearTile(m.position.x, m.position.y)
+            SoundManager.playMonsterSpawn()
           }
+        } else if (dist <= 8) {
+          SoundManager.playMonsterNearby()
         }
         continue
       }
@@ -1145,6 +1181,10 @@ export class GameScene extends Phaser.Scene {
     if (store.isPaused || store.screen !== 'playing') return
     store.tickTime()
 
+    if (store.timeRemaining <= 10 && store.timeRemaining > 0) {
+      SoundManager.playTimerWarning()
+    }
+
     if (store.timeRemaining <= 0) {
       // Time up!
       this.camera.flash(1000, 255, 0, 0)
@@ -1181,5 +1221,6 @@ export class GameScene extends Phaser.Scene {
   shutdown() {
     if (this.timerEvent) this.timerEvent.destroy()
     if (this.monsterTimer) this.monsterTimer.destroy()
+    SoundManager.stopMusic()
   }
 }

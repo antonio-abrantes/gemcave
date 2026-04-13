@@ -3,6 +3,7 @@ import { levels } from '../game/levels'
 import { motion } from 'framer-motion'
 import { useState, useEffect } from 'react'
 import '../styles/Overlays.css'
+import { SoundManager } from '../game/SoundManager'
 
 interface HighScore {
   name: string
@@ -50,8 +51,15 @@ export function GameOverOverlay() {
   
   const [name, setName] = useState(`Guest_${Date.now().toString().slice(-4)}`)
 
+  useEffect(() => {
+    SoundManager.stopMusic()
+    SoundManager.playGameOverMusic()
+  }, [])
+
   const handleAction = (action: () => void) => {
     saveHighScore(name, totalScore, totalTime)
+    SoundManager.stopMusic()
+    SoundManager.playMenuMusic()
     action()
   }
 
@@ -99,7 +107,11 @@ export function GameOverOverlay() {
         <div className="overlay-buttons">
           <motion.button
             className="overlay-btn retry"
-            onClick={() => handleAction(restartLevel)}
+            onClick={() => {
+              SoundManager.playMenuSelect()
+              SoundManager.stopMusic()
+              handleAction(restartLevel)
+            }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
@@ -135,11 +147,18 @@ export function LevelCompleteOverlay() {
   
   const [name, setName] = useState(`Guest_${Date.now().toString().slice(-4)}`)
 
+  useEffect(() => {
+    SoundManager.stopMusic()
+    SoundManager.playLevelCompleteMusic()
+  }, [])
+
   const handleAction = (action: () => void) => {
     // ONLY save if it's the absolute end (no next level)
     if (!hasNextLevel) {
       saveHighScore(name, totalScore, totalTime)
     }
+    SoundManager.stopMusic()
+    SoundManager.playMenuMusic()
     action()
   }
 
@@ -222,7 +241,11 @@ export function LevelCompleteOverlay() {
           {hasNextLevel ? (
             <motion.button
               className="overlay-btn next"
-              onClick={() => startLevel(currentLevel + 1)}
+              onClick={() => {
+                SoundManager.playMenuSelect()
+                SoundManager.stopMusic()
+                startLevel(currentLevel + 1)
+              }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -241,7 +264,12 @@ export function LevelCompleteOverlay() {
           
           <motion.button
             className="overlay-btn menu"
-            onClick={() => setScreen('menu')}
+            onClick={() => {
+              SoundManager.playMenuClick()
+              SoundManager.stopMusic()
+              SoundManager.playMenuMusic()
+              setScreen('menu')
+            }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
@@ -315,7 +343,7 @@ export function ScoresScreen() {
         <div className="scores-actions">
           <motion.button
             className="menu-btn back-btn"
-            onClick={() => setScreen('menu')}
+            onClick={() => { SoundManager.playMenuClick(); setScreen('menu') }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >

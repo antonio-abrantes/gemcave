@@ -1,76 +1,118 @@
-# 🎵 Guia de Áudio - GemCave
+# 🎵 Sistema de Áudio - GemCave
 
-Este documento descreve toda a estrutura de áudio necessária para o **GemCave**. Atualmente, o motor do jogo (Phaser) está configurado apenas para a parte visual, então você precisará providenciar os arquivos abaixo para dar vida ao jogo.
-
----
-
-## 📂 Onde colocar os arquivos?
-
-Para que o jogo encontre os sons facilmente, crie a seguinte pasta no seu projeto:
-`public/assets/audio/`
-
-> [!NOTE]
-> Usar a pasta `public` permite que o Phaser carregue os arquivos diretamente via URL, o que é o padrão mais estável para desenvolvimento web.
+Este documento descreve o sistema de áudio implementado no **GemCave**. Todo o áudio é **gerado proceduralmente via Web Audio API** — nenhum arquivo externo é necessário.
 
 ---
 
-## 📑 Listagem de Sons Necessários
+## ⚙️ Arquitetura
 
-### 1. Trilhas Sonoras (Músicas)
-Recomendado usar formato `.mp3` com bitrate de 128kbps ou 192kbps.
+O sistema vive em `src/game/SoundManager.ts` e é um **singleton estático** acessível de qualquer parte do projeto:
 
-| Nome do Arquivo | Descrição | Onde toca? |
+```ts
+import { SoundManager } from '../game/SoundManager'
+
+SoundManager.init()           // inicializa o AudioContext
+SoundManager.playGameMusic()  // toca a música do jogo
+SoundManager.playStep()       // toca o SFX de passo
+```
+
+### Como funciona internamente
+- **Web Audio API (`AudioContext`)** gera todos os sons em tempo real via osciladores e buffers de ruído
+- **`ChiptunePlayer`** agenda sequências de notas musicais em loop usando `OscillatorNode` + `setTimeout`
+- **Howler.js** (já instalado) é usado para gerenciar o volume global de SFX
+- Nenhum arquivo de áudio em disco — tudo é sintetizado no código
+
+> O `AudioContext` é inicializado de forma lazy na primeira interação do usuário, respeitando a política de autoplay dos navegadores.
+
+---
+
+## 🎼 Músicas
+
+| Método | Descrição | Duração / Loop |
 | :--- | :--- | :--- |
-| `music_menu.mp3` | Uma música misteriosa e convidativa. | Telas de Menu, Seleção de Personagem e Dificuldade. |
-| `music_game.mp3` | Uma trilha rítmica e tensa de exploração. | Durante a partida (gameplay). |
-| `music_victory.mp3` | Uma fanfarra curta de sucesso. | Tela de "Level Complete". |
+| `playMenuMusic()` | Tema do menu — aventura animada, mi maior | ~8s, loop infinito |
+| `playGameMusic()` | Tema da fase — caverna tensa, lá menor | ~10s, loop infinito |
+| `playGameOverMusic()` | Game Over — sequência descendente dramática | reprodução única |
+| `playLevelCompleteMusic()` | Vitória — fanfarra em dó maior | reprodução única |
+| `stopMusic()` | Para toda música imediatamente | — |
 
-### 2. Efeitos Sonoros (SFX)
-Recomendado usar formatos `.wav` (curtos) ou `.mp3`.
+### Onde cada música toca
 
-#### Movimentação e Escavação
-*   `sfx_walk.mp3`: Som de passos abafados na terra.
-*   `sfx_dig.mp3`: Som de terra sendo cavada ou removida.
-
-#### Física e Perigos
-*   `sfx_rock_fall.mp3`: Um som de deslizamento ou início de queda.
-*   `sfx_rock_thud.mp3`: Impacto pesado da pedra no chão.
-*   `sfx_explosion.mp3`: Explosão da dinamite ou monstro morrendo.
-
-#### Coleta e Itens
-*   `sfx_collect_gem.mp3`: Um "plim" agudo e satisfatório para as joias.
-*   `sfx_collect_item.mp3`: Som de power-up (vida ou picareta).
-*   `sfx_exit_open.mp3`: Som de porta de pedra se abrindo (quando coleta as joias necessárias).
-
-#### Estado do Jogador
-*   `sfx_death.mp3`: Som de esmagamento seguido por um efeito de "derrota".
-*   `sfx_time_low.mp3`: Um bipe de alerta quando faltam 30 segundos.
+| Tela / Evento | Música |
+| :--- | :--- |
+| Menu, Seleção de Personagem/Dificuldade | `playMenuMusic()` |
+| Início da fase (GameScene) | `playGameMusic()` |
+| Overlay de Game Over | `playGameOverMusic()` |
+| Overlay de Level Complete | `playLevelCompleteMusic()` |
+| Retorno ao menu a partir de qualquer overlay | `playMenuMusic()` |
 
 ---
 
-## 🛠️ Como configurar no Código (Resumo para o Desenvolvedor)
+## � Efeitos Sonoros (SFX)
 
-Quando você tiver os arquivos, a implementação seguirá este padrão no Phaser:
+### Movimentação e mineração
 
-### Passo 1: Carregamento (`BootScene.ts`)
-```typescript
-this.load.audio('gem_collect', 'assets/audio/sfx_collect_gem.mp3');
-this.load.audio('theme', 'assets/audio/music_game.mp3');
+| Método | Trigger | Descrição |
+| :--- | :--- | :--- |
+| `playStep()` | Andar (throttle 150ms) | Passo suave no chão |
+| `playMineDirt()` | Escavar terra | Escavação de terra |
+| `playPickaxe()` | Usar picareta dourada | Impacto metálico |
+| `playBreakRock()` | Quebrar rocha | Estalo de pedra |
+| `playPushRock()` | Empurrar pedra | Rolamento de pedra |
+| `playRockFall()` | Pedra caindo (throttle 100ms) | Impacto pesado |
+
+### Coleta de itens
+
+| Método | Trigger | Descrição |
+| :--- | :--- | :--- |
+| `playCollectDiamond()` | Coletar diamante | Tinido cristalino agudo |
+| `playCollectEmerald()` | Coletar esmeralda | Tinido suave médio |
+| `playCollectRuby()` | Coletar rubi | Tinido grave |
+| `playCollectLife()` | Coletar vida extra | Jingle positivo de 3 notas |
+| `playCollectDynamite()` | Coletar dinamite | Tom grave de alerta |
+| `playCollectGoldenPickaxe()` | Coletar picareta dourada | Fanfarra de 2 notas |
+| `playExitOpen()` | Saída da fase aberta | Sequência mágica ascendente |
+
+### Combate e perigos
+
+| Método | Trigger | Descrição |
+| :--- | :--- | :--- |
+| `playDynamitePlace()` | Colocar dinamite | Tom de beep grave |
+| `playExplosion()` | Explosão (80ms delay) | Ruído de explosão filtrado |
+| `playPlayerDeath()` | Jogador esmagado | Descida dramática + ruído |
+| `playMonsterSpawn()` | Monstro ativado / sai da gaiola | Tom sinistro |
+| `playMonsterNearby()` | Monstro a ≤8 tiles do jogador | Pulso de alerta |
+
+### Interface
+
+| Método | Trigger | Descrição |
+| :--- | :--- | :--- |
+| `playMenuClick()` | Botões secundários / voltar | Clique leve |
+| `playMenuSelect()` | Confirmação / iniciar fase | Clique mais alto |
+| `playTimerWarning()` | Timer ≤ 10 segundos | Bip de urgência |
+| `playPause()` | Pausar jogo | Tom descendente |
+| `playResume()` | Retomar jogo | Tom ascendente |
+
+---
+
+## 🔧 API de Volume
+
+```ts
+SoundManager.setMusicVolume(0.5)  // 0.0 a 1.0
+SoundManager.setSfxVolume(0.8)    // 0.0 a 1.0
+SoundManager.setMuted(true)       // muta tudo
+SoundManager.getMusicVolume()     // retorna volume atual da música
 ```
 
-### Passo 2: Execução (`GameScene.ts`)
-```typescript
-this.sound.play('gem_collect', { volume: 0.5 });
-```
-
 ---
 
-## 💡 Dicas de Formato
-*   **Web-Ready**: Sempre que possível, forneça os arquivos tanto em `.mp3` quanto em `.ogg`. O Phaser consegue escolher o melhor formato baseado no navegador do jogador automaticamente.
-*   **Loops**: Para as músicas, garanta que o arquivo termine de uma forma que reinicie suavemente.
-*   **Volume**: Tente normalizar o volume de todos os efeitos sonoros para que um não fique muito mais alto que o outro.
+## 📑 Arquivos modificados
 
----
+| Arquivo | Alteração |
+| :--- | :--- |
+| `src/game/SoundManager.ts` | **NOVO** — sistema completo de áudio |
+| `src/game/scenes/GameScene.ts` | Import + 20+ chamadas de SFX/música |
+| `src/components/MenuScreen.tsx` | Import + música do menu + sons dos botões |
+| `src/components/Overlays.tsx` | Import + músicas de game over/vitória + sons dos botões |
 
-> [!TIP]
-> Existem sites como o **ZapSplat** ou **OpenGameArt** onde você pode encontrar sons de "8-bit excavation", "boulder crash" ou "gem pick up" gratuitamente para testar!
+> Nenhuma lógica de jogo foi alterada — apenas chamadas de áudio foram adicionadas.

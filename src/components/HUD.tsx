@@ -1,6 +1,7 @@
 import { useGameStore } from '../game/store'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect } from 'react'
+import { SoundManager } from '../game/SoundManager'
 import '../styles/HUD.css'
 
 export function HUD() {
@@ -16,8 +17,10 @@ export function HUD() {
   const isExitOpen = useGameStore((s) => s.isExitOpen)
   const currentLevel = useGameStore((s) => s.currentLevel)
   const isPaused = useGameStore((s) => s.isPaused)
-  
+
   const [showExitOverlay, setShowExitOverlay] = useState(false)
+  const [musicOn, setMusicOn] = useState(SoundManager.isMusicEnabled())
+  const [sfxOn,   setSfxOn]   = useState(SoundManager.isSfxEnabled())
 
   // Trigger central notification when exit opens
   useEffect(() => {
@@ -183,8 +186,65 @@ export function HUD() {
               exit={{ scale: 0.8 }}
             >
               <h2 style={{ color: '#00e5ff', fontSize: '2rem', marginBottom: '1rem', textShadow: '2px 2px 0px #000' }}>PAUSED</h2>
-              <p style={{ color: '#6b6b80', fontSize: '0.8rem', marginBottom: '2rem' }}>Press P or ESC to resume</p>
-              
+              <p style={{ color: '#6b6b80', fontSize: '0.8rem', marginBottom: '1.5rem' }}>Press P or ESC to resume</p>
+
+              {/* Audio quick-toggles */}
+              <div style={{ display: 'flex', gap: '0.6rem', justifyContent: 'center', marginBottom: '1.5rem' }}>
+                <button
+                  onClick={() => {
+                    const next = !musicOn
+                    SoundManager.setMusicEnabled(next)
+                    setMusicOn(next)
+                    if (next) SoundManager.playGameMusic()
+                  }}
+                  title={musicOn ? 'Desligar Música' : 'Ligar Música'}
+                  style={{
+                    backgroundColor: musicOn ? 'rgba(0,229,255,0.12)' : 'rgba(255,255,255,0.04)',
+                    color: musicOn ? '#00e5ff' : '#555',
+                    border: `1px solid ${musicOn ? '#00e5ff' : '#3a3a50'}`,
+                    borderRadius: '6px',
+                    padding: '0.45rem 0.8rem',
+                    fontFamily: 'inherit',
+                    fontSize: '0.75rem',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    gap: '0.4rem',
+                    alignItems: 'center',
+                  }}
+                  onMouseOver={(e) => { e.currentTarget.style.opacity = '0.85' }}
+                  onMouseOut={(e) => { e.currentTarget.style.opacity = '1' }}
+                >
+                  🎵 <span>{musicOn ? 'Música ON' : 'Música OFF'}</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    const next = !sfxOn
+                    SoundManager.setSfxEnabled(next)
+                    setSfxOn(next)
+                    if (next) SoundManager.playMenuClick()
+                  }}
+                  title={sfxOn ? 'Desligar Sons' : 'Ligar Sons'}
+                  style={{
+                    backgroundColor: sfxOn ? 'rgba(16,185,129,0.12)' : 'rgba(255,255,255,0.04)',
+                    color: sfxOn ? '#10b981' : '#555',
+                    border: `1px solid ${sfxOn ? '#10b981' : '#3a3a50'}`,
+                    borderRadius: '6px',
+                    padding: '0.45rem 0.8rem',
+                    fontFamily: 'inherit',
+                    fontSize: '0.75rem',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    gap: '0.4rem',
+                    alignItems: 'center',
+                  }}
+                  onMouseOver={(e) => { e.currentTarget.style.opacity = '0.85' }}
+                  onMouseOut={(e) => { e.currentTarget.style.opacity = '1' }}
+                >
+                  🔊 <span>{sfxOn ? 'Sons ON' : 'Sons OFF'}</span>
+                </button>
+              </div>
+
               <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
                 <button
                   onClick={() => useGameStore.getState().resumeGame()}

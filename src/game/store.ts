@@ -2,6 +2,13 @@ import { create } from 'zustand'
 import { type GameScreen, type GameState, type PlayerState, type MonsterState, TileType, Direction, type Position, type Difficulty } from './types'
 import { getLevelById, cloneGrid } from './levels'
 
+/**
+ * Returns true only when the GAME_MODE env var is explicitly set to "GOD_MODE".
+ * The variable may be absent entirely in production — this is safe in all cases.
+ */
+export const isGodMode = (): boolean =>
+  (import.meta.env.GAME_MODE ?? '') === 'GOD_MODE'
+
 interface GameStore extends GameState {
   // Navigation
   setScreen: (screen: GameScreen) => void
@@ -128,6 +135,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     const prevState = get()
 
+    // Scale required gems by difficulty:
+    //   easy   → 70% of base  (~30% fewer needed — more gems available above threshold)
+    //   normal → 85% of base  (~15% fewer needed)
+    //   hard   → 100% of base (unchanged)
+    const difficultyFactor: Record<string, number> = { easy: 0.70, normal: 0.85, hard: 1.0 }
+    const factor = difficultyFactor[prevState.difficulty] ?? 1.0
+    const scaledRequired = Math.max(1, Math.floor(level.requiredDiamonds * factor))
+
     set({
       screen: 'playing',
       currentLevel: levelId,
@@ -141,7 +156,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       monsters,
       grid: cloneGrid(level.grid),
       diamondsCollected: 0,
-      requiredDiamonds: level.requiredDiamonds,
+      requiredDiamonds: scaledRequired,
       timeRemaining: level.timeLimit,
       score: 0,
       isPaused: false,

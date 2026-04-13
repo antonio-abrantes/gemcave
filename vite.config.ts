@@ -7,4 +7,6 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  // Expose GAME_MODE (in addition to the default VITE_ prefix) to client code
+  envPrefix: ['VITE_', 'GAME_MODE'],
 })

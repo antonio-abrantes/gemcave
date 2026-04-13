@@ -1,7 +1,8 @@
-import { useGameStore } from '../game/store'
+import { useGameStore, isGodMode } from '../game/store'
 import { levels } from '../game/levels'
-import { motion } from 'framer-motion'
-import { useEffect, useRef } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { SoundManager } from '../game/SoundManager'
 
 import minerUrl from '../assets/miner.png'
 import minerWomanDarkUrl from '../assets/miner_woman_dark.png'
@@ -21,11 +22,210 @@ const charUrls: Record<string, string> = {
   miner_redhead_skinny: minerRedheadSkinnyUrl,
 }
 
+// ─────────────────────────────────────────────────
+//  AudioSettingsModal — reusable audio controls panel
+// ─────────────────────────────────────────────────
+
+interface AudioSettingsModalProps {
+  onClose: () => void
+}
+
+function AudioSettingsModal({ onClose }: AudioSettingsModalProps) {
+  const [musicOn, setMusicOn] = useState(SoundManager.isMusicEnabled())
+  const [sfxOn,   setSfxOn]   = useState(SoundManager.isSfxEnabled())
+
+  function handleMusicToggle() {
+    const next = !musicOn
+    SoundManager.setMusicEnabled(next)
+    setMusicOn(next)
+    // if re-enabling music, restart menu music
+    if (next) SoundManager.playMenuMusic()
+  }
+
+  function handleSfxToggle() {
+    const next = !sfxOn
+    SoundManager.setSfxEnabled(next)
+    setSfxOn(next)
+    if (next) SoundManager.playMenuClick()
+  }
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        key="audio-backdrop"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        style={{
+          position: 'fixed', inset: 0,
+          backgroundColor: 'rgba(0,0,0,0.65)',
+          zIndex: 200,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}
+      >
+        <motion.div
+          key="audio-panel"
+          initial={{ scale: 0.85, opacity: 0, y: -20 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          exit={{ scale: 0.85, opacity: 0 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            background: '#0a0e17',
+            border: '2px solid #00e5ff',
+            borderRadius: '12px',
+            padding: '2rem 2.5rem',
+            minWidth: '300px',
+            boxShadow: '0 0 30px rgba(0,229,255,0.25)',
+            textAlign: 'center',
+          }}
+        >
+          <h3 style={{ color: '#00e5ff', fontSize: '1.1rem', margin: '0 0 1.5rem', textTransform: 'uppercase', letterSpacing: '2px' }}>
+            🎛️ Áudio
+          </h3>
+
+          {/* Music toggle */}
+          <div style={{ marginBottom: '1rem' }}>
+            <motion.button
+              onClick={handleMusicToggle}
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              style={{
+                width: '100%',
+                padding: '0.9rem 1rem',
+                background: musicOn ? 'rgba(0,229,255,0.12)' : 'rgba(255,255,255,0.04)',
+                border: `2px solid ${musicOn ? '#00e5ff' : '#3a3a50'}`,
+                borderRadius: '8px',
+                color: musicOn ? '#00e5ff' : '#555',
+                fontFamily: 'inherit',
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                transition: 'all 0.2s',
+              }}
+            >
+              <span>🎵 Música</span>
+              <span style={{
+                fontSize: '0.75rem',
+                background: musicOn ? '#00e5ff' : '#3a3a50',
+                color: musicOn ? '#000' : '#888',
+                borderRadius: '4px',
+                padding: '2px 8px',
+                fontWeight: 'bold',
+              }}>
+                {musicOn ? 'ON' : 'OFF'}
+              </span>
+            </motion.button>
+            <p style={{ color: '#444', fontSize: '0.65rem', margin: '0.3rem 0 0', textAlign: 'left' }}>
+              Música do menu e do jogo
+            </p>
+          </div>
+
+          {/* SFX toggle */}
+          <div style={{ marginBottom: '1.5rem' }}>
+            <motion.button
+              onClick={handleSfxToggle}
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              style={{
+                width: '100%',
+                padding: '0.9rem 1rem',
+                background: sfxOn ? 'rgba(16,185,129,0.12)' : 'rgba(255,255,255,0.04)',
+                border: `2px solid ${sfxOn ? '#10b981' : '#3a3a50'}`,
+                borderRadius: '8px',
+                color: sfxOn ? '#10b981' : '#555',
+                fontFamily: 'inherit',
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                transition: 'all 0.2s',
+              }}
+            >
+              <span>🔊 Sons do Jogo</span>
+              <span style={{
+                fontSize: '0.75rem',
+                background: sfxOn ? '#10b981' : '#3a3a50',
+                color: sfxOn ? '#000' : '#888',
+                borderRadius: '4px',
+                padding: '2px 8px',
+                fontWeight: 'bold',
+              }}>
+                {sfxOn ? 'ON' : 'OFF'}
+              </span>
+            </motion.button>
+            <p style={{ color: '#444', fontSize: '0.65rem', margin: '0.3rem 0 0', textAlign: 'left' }}>
+              Passos, coletas, explosões, game over, vitória, etc.
+            </p>
+          </div>
+
+          <motion.button
+            onClick={onClose}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            style={{
+              background: 'transparent',
+              color: '#6b6b80',
+              border: '1px solid #3a3a50',
+              borderRadius: '6px',
+              padding: '0.5rem 1.5rem',
+              fontFamily: 'inherit',
+              fontSize: '0.8rem',
+              cursor: 'pointer',
+            }}
+          >
+            Fechar
+          </motion.button>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  )
+}
+
 export function MenuScreen() {
   const setScreen = useGameStore((s) => s.setScreen)
+  const [showAudioSettings, setShowAudioSettings] = useState(false)
+
+  useEffect(() => {
+    SoundManager.init()
+    SoundManager.playMenuMusic()
+    return () => { /* music controlled by App-level transitions */ }
+  }, [])
 
   return (
     <div className="menu-container">
+      {/* Floating audio settings button — top right */}
+      <motion.button
+        onClick={() => { SoundManager.playMenuClick(); setShowAudioSettings(true) }}
+        whileHover={{ scale: 1.1, backgroundColor: 'rgba(0,229,255,0.15)' }}
+        whileTap={{ scale: 0.9 }}
+        title="Configurações de Áudio"
+        style={{
+          position: 'absolute',
+          top: '1rem',
+          right: '1rem',
+          zIndex: 150,
+          background: 'rgba(0,0,0,0.5)',
+          border: '2px solid #3a3a50',
+          borderRadius: '8px',
+          color: '#a0a0b0',
+          fontSize: '1.2rem',
+          width: '2.8rem',
+          height: '2.8rem',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        ⚙️
+      </motion.button>
+
+      {showAudioSettings && <AudioSettingsModal onClose={() => setShowAudioSettings(false)} />}
       <div className="menu-bg-particles">
         {Array.from({ length: 20 }).map((_, i) => (
           <div
@@ -68,6 +268,7 @@ export function MenuScreen() {
         <div className="menu-buttons" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', width: '300px', margin: '0 auto' }}>
           <motion.button
             onClick={() => {
+              SoundManager.playMenuSelect()
               useGameStore.getState().resetGame()
               useGameStore.getState().setPendingLevel(1)
               setScreen('characterSelect')
@@ -77,7 +278,7 @@ export function MenuScreen() {
             style={{
               padding: '1.2rem',
               background: 'linear-gradient(180deg, #22d3ee, #059669)',
-              backgroundColor: '#00e676', // Base fallback
+              backgroundColor: '#00e676',
               color: '#000',
               border: 'none',
               borderRadius: '8px',
@@ -93,7 +294,7 @@ export function MenuScreen() {
           </motion.button>
 
           <motion.button
-            onClick={() => setScreen('levelSelect')}
+            onClick={() => { SoundManager.playMenuClick(); setScreen('levelSelect') }}
             whileHover={{ scale: 1.05, backgroundColor: 'rgba(0, 229, 255, 0.1)', boxShadow: '0 0 20px rgba(0, 229, 255, 0.4)' }}
             whileTap={{ scale: 0.95 }}
             style={{
@@ -112,7 +313,7 @@ export function MenuScreen() {
           </motion.button>
 
           <motion.button
-            onClick={() => setScreen('scores')}
+            onClick={() => { SoundManager.playMenuClick(); setScreen('scores') }}
             whileHover={{ scale: 1.05, backgroundColor: 'rgba(255, 170, 0, 0.1)', boxShadow: '0 0 20px rgba(255, 170, 0, 0.4)' }}
             whileTap={{ scale: 0.95 }}
             style={{
@@ -132,7 +333,7 @@ export function MenuScreen() {
 
           <div style={{ display: 'flex', gap: '1rem' }}>
             <motion.button
-              onClick={() => setScreen('help')}
+              onClick={() => { SoundManager.playMenuClick(); setScreen('help') }}
               whileHover={{ scale: 1.05, backgroundColor: 'rgba(255, 255, 255, 0.1)', boxShadow: '0 0 20px rgba(255, 255, 255, 0.4)' }}
               whileTap={{ scale: 0.95 }}
               style={{
@@ -152,7 +353,7 @@ export function MenuScreen() {
             </motion.button>
 
             <motion.button
-              onClick={() => setScreen('settings')}
+              onClick={() => { SoundManager.playMenuClick(); setScreen('settings') }}
               whileHover={{ scale: 1.05, backgroundColor: 'rgba(160, 160, 176, 0.1)', boxShadow: '0 0 20px rgba(160, 160, 176, 0.4)' }}
               whileTap={{ scale: 0.95 }}
               style={{
@@ -168,7 +369,7 @@ export function MenuScreen() {
                 textTransform: 'uppercase'
               }}
             >
-              CONTROLS
+              CONFIG
             </motion.button>
           </div>
         </div>
@@ -184,6 +385,7 @@ export function MenuScreen() {
 export function LevelSelectScreen() {
   const setScreen = useGameStore((s) => s.setScreen)
   const highest = useGameStore((s) => s.highestUnlockedLevel)
+  const godMode = isGodMode()
 
   return (
     <div className="menu-container">
@@ -198,12 +400,13 @@ export function LevelSelectScreen() {
 
         <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
           {levels.map((level) => {
-            const unlocked = level.id <= highest
+            const unlocked = godMode || level.id <= highest
             return (
               <motion.button
                 key={level.id}
                 onClick={() => {
                   if (unlocked) {
+                    SoundManager.playMenuClick()
                     useGameStore.getState().setPendingLevel(level.id)
                     setScreen('characterSelect')
                   }
@@ -218,7 +421,9 @@ export function LevelSelectScreen() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   background: unlocked ? '#0f172a' : '#0a0e17',
-                  border: unlocked ? '2px solid #00e5ff' : '2px solid #1f2937',
+                  border: unlocked
+                    ? `2px solid ${godMode && level.id > highest ? '#ffd700' : '#00e5ff'}`
+                    : '2px solid #1f2937',
                   borderRadius: '12px',
                   cursor: unlocked ? 'pointer' : 'not-allowed',
                   opacity: 1,
@@ -228,8 +433,11 @@ export function LevelSelectScreen() {
               >
                 {unlocked ? (
                   <>
-                    <div style={{ fontSize: '3rem', color: '#00e5ff', textShadow: '2px 2px 0px #000', marginBottom: '0.5rem' }}>{level.id}</div>
-                    <div style={{ fontSize: '0.6rem', color: '#00e5ff', textAlign: 'center', lineHeight: '1.4' }}>{level.name}</div>
+                    <div style={{ fontSize: '3rem', color: godMode && level.id > highest ? '#ffd700' : '#00e5ff', textShadow: '2px 2px 0px #000', marginBottom: '0.5rem' }}>{level.id}</div>
+                    <div style={{ fontSize: '0.6rem', color: godMode && level.id > highest ? '#ffd700' : '#00e5ff', textAlign: 'center', lineHeight: '1.4' }}>{level.name}</div>
+                    {godMode && level.id > highest && (
+                      <div style={{ fontSize: '0.5rem', color: '#ffd700', marginTop: '0.25rem', opacity: 0.8 }}>👑 DEV</div>
+                    )}
                   </>
                 ) : (
                   <div style={{ fontSize: '2.5rem', opacity: 0.5 }}>🔒</div>
@@ -241,7 +449,7 @@ export function LevelSelectScreen() {
 
         <motion.button
           className="menu-btn back-btn"
-          onClick={() => setScreen('menu')}
+          onClick={() => { SoundManager.playMenuClick(); setScreen('menu') }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           style={{ marginTop: '4rem', padding: '1rem', background: 'transparent', color: '#6b6b80', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: '1rem', textTransform: 'uppercase' }}
@@ -314,6 +522,7 @@ export function CharacterSelectScreen() {
   ]
 
   const handleSelect = (id: string) => {
+    SoundManager.playMenuSelect()
     setCharacter(id)
     setScreen('difficultySelect')
   }
@@ -350,6 +559,7 @@ export function CharacterSelectScreen() {
         <motion.button
           className="menu-btn back-btn"
           onClick={() => {
+            SoundManager.playMenuClick()
             const pending = useGameStore.getState().pendingLevelId
             if (pending && pending > 1) {
               setScreen('levelSelect')
@@ -375,6 +585,8 @@ export function DifficultySelectScreen() {
   const pendingLevelId = useGameStore((s) => s.pendingLevelId)
 
   const handleSelect = (difficulty: 'easy' | 'normal' | 'hard') => {
+    SoundManager.playMenuSelect()
+    SoundManager.stopMusic()
     setDifficulty(difficulty)
     if (pendingLevelId !== null) {
       startLevel(pendingLevelId)
@@ -446,7 +658,7 @@ export function DifficultySelectScreen() {
 
         <motion.button
           className="menu-btn back-btn"
-          onClick={() => setScreen('characterSelect')}
+          onClick={() => { SoundManager.playMenuClick(); setScreen('characterSelect') }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           style={{ marginTop: '2rem', padding: '1rem', background: 'transparent', color: '#6b6b80', border: 'none', cursor: 'pointer' }}
@@ -504,7 +716,7 @@ export function HelpScreen() {
 
         <motion.button
           className="menu-btn back-btn"
-          onClick={() => setScreen('menu')}
+          onClick={() => { SoundManager.playMenuClick(); setScreen('menu') }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           style={{ marginTop: '1.5rem', padding: '1rem', background: 'transparent', color: '#6b6b80', border: 'none', cursor: 'pointer' }}
@@ -518,6 +730,22 @@ export function HelpScreen() {
 
 export function SettingsScreen() {
   const setScreen = useGameStore((s) => s.setScreen)
+  const [musicOn, setMusicOn] = useState(SoundManager.isMusicEnabled())
+  const [sfxOn,   setSfxOn]   = useState(SoundManager.isSfxEnabled())
+
+  function handleMusicToggle() {
+    const next = !musicOn
+    SoundManager.setMusicEnabled(next)
+    setMusicOn(next)
+    if (next) SoundManager.playMenuMusic()
+  }
+
+  function handleSfxToggle() {
+    const next = !sfxOn
+    SoundManager.setSfxEnabled(next)
+    setSfxOn(next)
+    if (next) SoundManager.playMenuClick()
+  }
 
   return (
     <div className="menu-container">
@@ -540,9 +768,65 @@ export function SettingsScreen() {
           <div><strong style={{ color: '#00e5ff', display: 'inline-block', width: '150px' }}>P / ESC</strong> <span style={{ color: '#6b6b80' }}>→</span> Pause</div>
         </div>
 
+        {/* ── Audio settings ── */}
+        <h3 style={{ color: '#a0a0b0', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '2px', margin: '1.5rem 0 0.75rem', textAlign: 'left' }}>
+          🎛️ Áudio
+        </h3>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <motion.button
+            onClick={handleMusicToggle}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+            style={{
+              flex: 1,
+              padding: '0.9rem 1rem',
+              background: musicOn ? 'rgba(0,229,255,0.12)' : 'rgba(255,255,255,0.04)',
+              border: `2px solid ${musicOn ? '#00e5ff' : '#3a3a50'}`,
+              borderRadius: '8px',
+              color: musicOn ? '#00e5ff' : '#555',
+              fontFamily: 'inherit',
+              fontSize: '0.85rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <span>🎵 Música</span>
+            <span style={{ fontSize: '0.7rem', background: musicOn ? '#00e5ff' : '#3a3a50', color: musicOn ? '#000' : '#888', borderRadius: '4px', padding: '2px 7px', fontWeight: 'bold' }}>
+              {musicOn ? 'ON' : 'OFF'}
+            </span>
+          </motion.button>
+
+          <motion.button
+            onClick={handleSfxToggle}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+            style={{
+              flex: 1,
+              padding: '0.9rem 1rem',
+              background: sfxOn ? 'rgba(16,185,129,0.12)' : 'rgba(255,255,255,0.04)',
+              border: `2px solid ${sfxOn ? '#10b981' : '#3a3a50'}`,
+              borderRadius: '8px',
+              color: sfxOn ? '#10b981' : '#555',
+              fontFamily: 'inherit',
+              fontSize: '0.85rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <span>🔊 Sons do Jogo</span>
+            <span style={{ fontSize: '0.7rem', background: sfxOn ? '#10b981' : '#3a3a50', color: sfxOn ? '#000' : '#888', borderRadius: '4px', padding: '2px 7px', fontWeight: 'bold' }}>
+              {sfxOn ? 'ON' : 'OFF'}
+            </span>
+          </motion.button>
+        </div>
+
         <motion.button
           className="menu-btn back-btn"
-          onClick={() => setScreen('menu')}
+          onClick={() => { SoundManager.playMenuClick(); setScreen('menu') }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           style={{ marginTop: '2rem', padding: '1rem', background: 'transparent', color: '#6b6b80', border: 'none', cursor: 'pointer' }}
