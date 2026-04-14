@@ -602,12 +602,12 @@ function loadAudioPrefs(): AudioPrefs {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<AudioPrefs>
       return {
-        musicEnabled: parsed.musicEnabled !== false,  // default true
+        musicEnabled: parsed.musicEnabled === true,   // default false
         sfxEnabled:   parsed.sfxEnabled   !== false,  // default true
       }
     }
   } catch { /* ignore parse errors */ }
-  return { musicEnabled: true, sfxEnabled: true }
+  return { musicEnabled: false, sfxEnabled: true }
 }
 
 function saveAudioPrefs() {
