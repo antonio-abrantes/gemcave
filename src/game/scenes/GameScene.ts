@@ -3,6 +3,19 @@ import { TileType, Direction, TILE_SIZE, type Position } from '../types'
 import { useGameStore } from '../store'
 import { SoundManager } from '../SoundManager'
 
+export const virtualInput = {
+  up: false,
+  down: false,
+  left: false,
+  right: false,
+  space: false,
+  b: false,
+  i: false,
+  r: false,
+  g: false,
+  pause: false,
+}
+
 const TEXTURE_MAP: Record<number, string> = {
   [TileType.EMPTY]: 'tile_empty',
   [TileType.DIRT]: 'tile_dirt',
@@ -265,6 +278,22 @@ export class GameScene extends Phaser.Scene {
     if (this.input?.keyboard) {
       this.input.keyboard.enabled = (store.screen === 'playing' || store.screen === 'inventory' || store.isPaused)
     }
+
+    if (virtualInput.pause) {
+      virtualInput.pause = false
+      const s = useGameStore.getState()
+      if (s.screen === 'playing') {
+        if (s.isPaused) {
+          SoundManager.playResume()
+          SoundManager.playGameMusic()
+          s.resumeGame()
+        } else {
+          SoundManager.playPause()
+          SoundManager.stopMusic()
+          s.pauseGame()
+        }
+      }
+    }
     
     if (store.isPaused || store.screen !== 'playing') return
 
@@ -284,19 +313,19 @@ export class GameScene extends Phaser.Scene {
 
     let dir: Direction | null = null
 
-    if (this.cursors?.up?.isDown || this.wasdKeys?.W?.isDown) {
+    if (this.cursors?.up?.isDown || this.wasdKeys?.W?.isDown || virtualInput.up) {
       dir = Direction.UP
-    } else if (this.cursors?.right?.isDown || this.wasdKeys?.D?.isDown) {
+    } else if (this.cursors?.right?.isDown || this.wasdKeys?.D?.isDown || virtualInput.right) {
       dir = Direction.RIGHT
-    } else if (this.cursors?.down?.isDown || this.wasdKeys?.S?.isDown) {
+    } else if (this.cursors?.down?.isDown || this.wasdKeys?.S?.isDown || virtualInput.down) {
       dir = Direction.DOWN
-    } else if (this.cursors?.left?.isDown || this.wasdKeys?.A?.isDown) {
+    } else if (this.cursors?.left?.isDown || this.wasdKeys?.A?.isDown || virtualInput.left) {
       dir = Direction.LEFT
     }
 
-    // Inventory usage
-    if (this.iKey?.isDown) {
-      this.iKey.reset()
+    if (this.iKey?.isDown || virtualInput.i) {
+      this.iKey?.reset()
+      virtualInput.i = false
       const s = useGameStore.getState()
       if (s.screen === 'playing') {
         s.setScreen('inventory')
@@ -306,30 +335,30 @@ export class GameScene extends Phaser.Scene {
       return
     }
 
-    // Restock 
-    if (this.rKey?.isDown) {
-      this.rKey.reset()
+    if (this.rKey?.isDown || virtualInput.r) {
+      this.rKey?.reset()
+      virtualInput.r = false
       useGameStore.getState().restockBombs()
       return
     }
 
-    // Toggle Pickaxe
-    if (this.gKey?.isDown) {
-      this.gKey.reset()
+    if (this.gKey?.isDown || virtualInput.g) {
+      this.gKey?.reset()
+      virtualInput.g = false
       useGameStore.getState().togglePickaxe()
       return
     }
 
-    // Dynamite usage with B
-    if (this.bKey?.isDown) {
-      this.bKey.reset()
+    if (this.bKey?.isDown || virtualInput.b) {
+      this.bKey?.reset()
+      virtualInput.b = false
       this.handleDynamite()
       return
     }
 
-    // Pickaxe usage with Space
-    if (this.spaceKey?.isDown) {
-      this.spaceKey.reset()
+    if (this.spaceKey?.isDown || virtualInput.space) {
+      this.spaceKey?.reset()
+      virtualInput.space = false
       this.handlePickaxe()
       return
     }

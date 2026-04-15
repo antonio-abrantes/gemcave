@@ -4,6 +4,7 @@ import { HUD } from './components/HUD'
 import { GameOverOverlay, LevelCompleteOverlay, ScoresScreen } from './components/Overlays'
 import { GameCanvas } from './components/GameCanvas'
 import { InventoryPanel } from './components/InventoryPanel'
+import { TouchControls } from './components/TouchControls'
 import './App.css'
 
 function App() {
@@ -15,7 +16,10 @@ function App() {
       {/* Game layout wraps canvas and HUD in a flex column */}
       {(screen === 'playing' || screen === 'inventory' || screen === 'gameOver' || screen === 'levelComplete') && (
         <div className="game-layout" key={levelSession}>
-          <GameCanvas />
+          <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+            <GameCanvas />
+            <TouchControls />
+          </div>
           <HUD />
         </div>
       )}
